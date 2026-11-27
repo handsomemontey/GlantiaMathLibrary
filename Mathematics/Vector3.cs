@@ -1,4 +1,5 @@
 ﻿
+
 namespace GlantiaMathLibrary.Mathematics;
 
 public struct Vector3
@@ -15,8 +16,50 @@ public struct Vector3
     }
 
 
+    public static Vector3 Forward {get; private set;} = new Vector3(0,0,1);
+    public static Vector3 Right {get; private set;} = new Vector3(1,0,0);
+    public static Vector3 Up {get; private set;} = new Vector3(0,1,0);
+    public static Vector3 Zero {get; private set;} = new Vector3(0,0,0);
+    public static Vector3 One {get; private set;} = new Vector3(1,1,1);
+
 
     //PUBLIC API
+
+    public static Vector3 Add(Vector3 vector , float k)
+    {
+        return new Vector3(vector.x + k,vector.y + k,vector.z + k);
+    }
+
+    public static Vector3 Add(Vector3 vector1, Vector3 vector2)
+    {
+        return new Vector3(vector1.x + vector2.x, vector1.y + vector2.y , vector1.z + vector2.z);
+    }
+
+    public static Vector3 Substract(Vector3 vector , float k)
+    {
+        return new Vector3(vector.x - k,vector.y - k,vector.z -k);
+    }
+
+    public static Vector3 Substract(Vector3 vector1, Vector3 vector2)
+    {
+        return new Vector3(vector1.x - vector2.x, vector1.y - vector2.y , vector1.z - vector2.z);
+    }
+
+    public static Vector3 Multiply(Vector3 vector , float k)
+    {
+        return new Vector3(vector.x * k,vector.y * k, vector.z * k);
+    }
+
+    public static Vector3 Scale(Vector3 vector1, Vector3 vector2)
+    {
+        return new Vector3(vector1.x * vector2.x, vector1.y * vector2.y , vector1.z * vector2.z);
+    }
+
+    public static Vector3 Divide(Vector3 vector ,float k)
+    {
+        return new Vector3(vector.x / k,vector.y / k,vector.z / k);
+    }
+
     public static float Distance(Vector3 a,Vector3 b)
     {
         float distance = (float)Math.Sqrt(Math.Pow(a.x - b.x,2) + Math.Pow(a.y - b.y,2) + Math.Pow(a.z - b.z,2));
@@ -27,6 +70,11 @@ public struct Vector3
     {
         float magnitude = (float) Math.Sqrt(Math.Pow(vector.x,2) + Math.Pow(vector.y,2) + Math.Pow(vector.z,2));
         return magnitude;
+    }
+
+    public static float SqrMagnitude(Vector3 vector)
+    {
+        return Dot(vector,vector);
     }
 
     public static float Dot(Vector3 a,Vector3 b)
@@ -45,7 +93,7 @@ public struct Vector3
         return result;
     }
 
-    public static Vector3 Normalized(Vector3 vector)
+    public static Vector3 Normalize(Vector3 vector)
     {
         Vector3 result = new Vector3(0,0,0);
         float magnitude = Magnitude(vector);
@@ -74,22 +122,83 @@ public struct Vector3
         return deg;
     }
 
-    // public Vector3 Reflect(Vector3 inDirection,Vector3 inNormal)
-    // {
-    //     Vector3 reflected = new Vector3(0,0,0);
-
-    //     reflected = 
-    // }
-
-    public Vector3 Normal(Vector3 a , Vector3 b)
+    public static Vector3 Reflect(Vector3 inDirection,Vector3 inNormal)
     {
-        return Normalized(Cross(a,b));
+        Vector3 reflectedVector = new Vector3(0,0,0);
+        reflectedVector = inDirection - 2 * Dot(inDirection,inNormal) * inNormal;
+
+        return reflectedVector;
+    }
+
+    public static Vector3 Project(Vector3 a ,Vector3 b)
+    {
+        return (Dot(a,b) / SqrMagnitude(b)) * b;
+    }
+
+    public static Vector3 Lerp(Vector3 a , Vector3 b, float t)
+    {
+        return a + t * (b - a);
+    }
+
+    public static Vector3 Reject(Vector3 a , Vector3 b)
+    {
+        return a - Project(a,b);
+    }
+
+    public static Vector3 ClampMagnitude(Vector3 vector, float m)
+    {
+        if(Magnitude(vector) <= m)
+        {
+            return vector;
+        }
+        else if(Magnitude(vector) > m)
+        {
+            return m * Normalize(vector);
+        }
+        else
+        {
+            return Zero;
+        }
+    }
+
+    public static Vector3 MoveTowards(Vector3 currentVector,Vector3 targetVector,float maxDistanceDelta)
+    {
+        Vector3 newVector = One;
+
+        Vector3 delta = targetVector - currentVector;
+
+        if(Magnitude(delta) <= maxDistanceDelta || Magnitude(delta) == 0)
+        {
+            return targetVector;
+        }
+        else if(Magnitude(delta) > maxDistanceDelta)
+        {
+            newVector = currentVector + (maxDistanceDelta * Normalize(delta));
+        }
+
+        return newVector;
+        
+    }
+    
+    public static float SignedAngle(Vector3 a , Vector3 b, Vector3 Axis)
+    {
+        float deg = Angle(a,b);
+        float signedAngle = deg * Math.Sign(Dot(Cross(a,b), Axis));
+        return signedAngle;
+    }
+    
+
+    public static Vector3 Normal(Vector3 a , Vector3 b)
+    {
+        return Normalize(Cross(a,b));
     }
     #region OPERATOR OVERLOADING
 
     public static Vector3 operator +(Vector3 a, Vector3 b) => new Vector3(a.x + b.x, a.y + b.y, a.z + b.z);
     public static Vector3 operator -(Vector3 a, Vector3 b) => new Vector3(a.x - b.x, a.y - b.y, a.z - b.z);
     public static Vector3 operator *(Vector3 a, float d) => new Vector3(a.x * d, a.y * d, a.z * d);
+    public static Vector3 operator *(float d,Vector3 a) => new Vector3(a.x * d, a.y * d, a.z * d);
+    public static Vector3 operator *(Vector3 a , Vector3 b) => new Vector3(a.x * b.x , a.y * b.y , a.z * b.z);
     
     #endregion
 }
