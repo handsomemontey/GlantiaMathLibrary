@@ -73,6 +73,18 @@ public struct Vector3
 
         return deg;
     }
+
+    // public Vector3 Reflect(Vector3 inDirection,Vector3 inNormal)
+    // {
+    //     Vector3 reflected = new Vector3(0,0,0);
+
+    //     reflected = 
+    // }
+
+    public Vector3 Normal(Vector3 a , Vector3 b)
+    {
+        return Normalized(Cross(a,b));
+    }
     #region OPERATOR OVERLOADING
 
     public static Vector3 operator +(Vector3 a, Vector3 b) => new Vector3(a.x + b.x, a.y + b.y, a.z + b.z);
