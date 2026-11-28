@@ -25,6 +25,16 @@ public struct Vector3
 
     //PUBLIC API
 
+    public static float DegToRad(float degree)
+    {
+        return degree * (MathF.PI / 180f);
+    }
+
+    public static float RadToDeg(float radian)
+    {
+        return radian * (180f / MathF.PI);
+    }
+
     public static Vector3 Add(Vector3 vector , float k)
     {
         return new Vector3(vector.x + k,vector.y + k,vector.z + k);
@@ -116,8 +126,8 @@ public struct Vector3
         if(magA == 0 || magB == 0) return 0;
 
         float cosAngle = (float) Math.Clamp(dot / (magA * magB),-1,1);
-        float radian = (float)Math.Acos(cosAngle);
-        float deg = radian * 180f / (float)Math.PI;
+        float radian = MathF.Acos(cosAngle);
+        float deg = radian * 180f / MathF.PI;
 
         return deg;
     }
@@ -192,6 +202,8 @@ public struct Vector3
     {
         return Normalize(Cross(a,b));
     }
+
+    
     #region OPERATOR OVERLOADING
 
     public static Vector3 operator +(Vector3 a, Vector3 b) => new Vector3(a.x + b.x, a.y + b.y, a.z + b.z);

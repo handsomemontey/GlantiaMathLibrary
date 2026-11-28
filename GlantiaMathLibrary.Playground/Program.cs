@@ -23,11 +23,17 @@
 
 // Console.WriteLine(Vector3.Angle(myVector,myVector2));
 
-Vector3 testVector1 = new Vector3(0,1,0);
-Vector3 testVector2 = new Vector3(1,1,1);
+// Vector3 testVector1 = new Vector3(0,1,0);
+// Vector3 testVector2 = new Vector3(1,1,1);
 
-Vector3 result = Vector3.Scale(Vector3.Substract(testVector2,testVector1),Vector3.Forward);
+// Vector3 result = Vector3.Scale(Vector3.Substract(testVector2,testVector1),Vector3.Forward);
 
-Console.WriteLine(result.x);
-Console.WriteLine(result.y);
-Console.WriteLine(result.z);
+// Console.WriteLine(result.x);
+// Console.WriteLine(result.y);
+// Console.WriteLine(result.z);
+
+Matrix4x4 matrix = new Matrix4x4();
+
+matrix[0,0] = 2;
+
+Console.WriteLine(Matrix4x4.Identity()[0,0]);
