@@ -1,21 +1,36 @@
 
-using System.Numerics;
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 
 namespace GlantiaMathLibrary.Mathematics
 {
+    /// <summary>
+    /// 4x4 matrix stored row by row as 16 inline floats (64 contiguous bytes).
+    /// Convention: column vectors, v' = M * v, so translation lives in column 3.
+    /// Being a plain value type, copies are independent and the memory can be sent to the GPU as is.
+    /// </summary>
+    [StructLayout(LayoutKind.Sequential)]
     public struct Matrix4x4
     {
-        public float[] elements;
+        public float m00, m01, m02, m03;
+        public float m10, m11, m12, m13;
+        public float m20, m21, m22, m23;
+        public float m30, m31, m32, m33;
 
-        public Matrix4x4()
-        {
-            elements = new float[16];
-        }
-        
         public float this[int row, int col]
         {
-            get => elements[row * 4 + col];
-            set => elements[row * 4 + col] = value;
+            get => Unsafe.Add(ref m00, Index(row, col));
+            set => Unsafe.Add(ref m00, Index(row, col)) = value;
+        }
+
+        private static int Index(int row, int col)
+        {
+            if ((uint)row > 3 || (uint)col > 3)
+            {
+                throw new ArgumentOutOfRangeException(row > 3 || row < 0 ? nameof(row) : nameof(col), "Row and column must be in the range 0..3.");
+            }
+
+            return row * 4 + col;
         }
 
         public Vector3 MultiplyPoint(Vector3 point)
@@ -190,6 +205,45 @@ namespace GlantiaMathLibrary.Mathematics
             p[2,3] = (2 * far * near) / (far - near) * -1;
             p[3,2] = -1;
             p[3, 3] = 0f;
+
+            return p;
+        }
+
+
+        /// <summary>
+        /// Returns the transpose: rows become columns, result[i, j] = m[j, i].
+        /// </summary>
+        public static Matrix4x4 Transpose(Matrix4x4 m)
+        {
+            Matrix4x4 result = new Matrix4x4();
+
+            for (int row = 0; row < 4; row++)
+            {
+                for (int col = 0; col < 4; col++)
+                {
+                    result[row, col] = m[col, row];
+                }
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Right-handed perspective projection for APIs whose clip-space depth is [0, 1] (Direct3D, Vulkan).
+        /// Same as Perspective except row 2: view-space z = -near maps to depth 0 and z = -far maps to depth 1.
+        /// Perspective (OpenGL convention) maps the same range to [-1, 1] instead.
+        /// </summary>
+        public static Matrix4x4 PerspectiveZeroToOne(float fov, float aspect, float near, float far)
+        {
+            float t = MathF.Tan(fov / 2.0f);
+
+            Matrix4x4 p = new Matrix4x4();
+
+            p[0, 0] = 1 / (aspect * t);
+            p[1, 1] = 1 / t;
+            p[2, 2] = -far / (far - near);
+            p[2, 3] = -(far * near) / (far - near);
+            p[3, 2] = -1;
 
             return p;
         }
