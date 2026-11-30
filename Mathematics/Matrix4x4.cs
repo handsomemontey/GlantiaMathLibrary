@@ -136,6 +136,70 @@ namespace GlantiaMathLibrary.Mathematics
             return identity;
         }
 
+        public static Matrix4x4 Rotate(float radX,float radY, float radZ)
+        {
+            return Multiply(Multiply(RotateZ(radZ),RotateY(radY)),RotateX(radX));
+        }
+
+        public static Matrix4x4 TRS(Vector3 translation , Vector3 rotation, Vector3 scale)
+        {
+            Matrix4x4 t = Translate(translation);
+            Matrix4x4 r = Rotate(rotation.x,rotation.y,rotation.z);
+            Matrix4x4 s = Scale(scale);
+
+            return t * r * s;
+        }
+
+        public static Matrix4x4 View(Vector3 viewPos,Vector3 target)
+        {
+            Vector3 f = Vector3.Normalize(target - viewPos);
+            Vector3 r = Vector3.Normalize(Vector3.Cross(f,Vector3.Up));
+            Vector3 u = Vector3.Cross(r,f);
+
+            Matrix4x4 viewMatrix = Identity();
+
+            viewMatrix[0,0] = r.x;
+            viewMatrix[0,1] = r.y;
+            viewMatrix[0,2] = r.z;
+            viewMatrix[0,3] = -1 * (Vector3.Dot(r,viewPos));
+            viewMatrix[1,0] = u.x;
+            viewMatrix[1,1] = u.y;
+            viewMatrix[1,2] = u.z;
+            viewMatrix[1,3] = -1 * (Vector3.Dot(u,viewPos));
+            viewMatrix[2,0] = -1 * f.x;
+            viewMatrix[2,1] = -1 * f.y;
+            viewMatrix[2,2] = -1 * f.z;
+            viewMatrix[2,3] = Vector3.Dot(f,viewPos);
+            viewMatrix[3,0] = 0;
+            viewMatrix[3,1] = 0;
+            viewMatrix[3,2] = 0;
+            viewMatrix[3,3] = 1;
+
+            return viewMatrix;
+        }
+
+        public static Matrix4x4 Perspective(float fov, float aspect,float near, float far)
+        {
+            float t = MathF.Tan(fov / 2.0f);
+
+            Matrix4x4 p = Identity();
+
+            p[0,0] = 1 / (aspect * t);
+            p[1,1] = 1 / t;
+            p[2,2] = (far + near) / (far - near) * -1;
+            p[2,3] = (2 * far * near) / (far - near) * -1;
+            p[3,2] = -1;
+            p[3, 3] = 0f;
+
+            return p;
+        }
+
+
+        //*OPERATOR OVERLOADING
+        public static Matrix4x4 operator *(Matrix4x4 left, Matrix4x4 right)
+        {
+            return Multiply(left, right);
+        }
         
     }
 }
